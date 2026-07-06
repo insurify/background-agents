@@ -36,11 +36,13 @@ function createTestHarness(overrides?: { env?: Partial<CallbackServiceEnv> }) {
 
   const slackBot = createMockFetcher();
   const linearBot = createMockFetcher();
+  const asanaBot = createMockFetcher();
 
   const env: CallbackServiceEnv = {
     INTERNAL_CALLBACK_SECRET: "test-secret",
     SLACK_BOT: slackBot,
     LINEAR_BOT: linearBot,
+    ASANA_BOT: asanaBot,
     ...overrides?.env,
   };
 
@@ -58,6 +60,7 @@ function createTestHarness(overrides?: { env?: Partial<CallbackServiceEnv> }) {
     env,
     slackBot,
     linearBot,
+    asanaBot,
   };
 }
 
@@ -207,6 +210,26 @@ describe("CallbackNotificationService", () => {
       const linearFetch = (harness.linearBot as unknown as { fetch: ReturnType<typeof vi.fn> })
         .fetch;
       expect(linearFetch).toHaveBeenCalledTimes(1);
+
+      const slackFetch = (harness.slackBot as unknown as { fetch: ReturnType<typeof vi.fn> }).fetch;
+      expect(slackFetch).not.toHaveBeenCalled();
+    });
+
+    it("routes to ASANA_BOT for asana source", async () => {
+      vi.mocked(harness.repository.getMessageCallbackContext).mockReturnValue({
+        callback_context: JSON.stringify({ taskId: "12345" }),
+        source: "asana",
+      });
+
+      const mockResponse = new Response("ok", { status: 200 });
+      vi.mocked(
+        (harness.asanaBot as unknown as { fetch: ReturnType<typeof vi.fn> }).fetch
+      ).mockResolvedValue(mockResponse);
+
+      await harness.service.notifyComplete("msg-1", false);
+
+      const asanaFetch = (harness.asanaBot as unknown as { fetch: ReturnType<typeof vi.fn> }).fetch;
+      expect(asanaFetch).toHaveBeenCalledTimes(1);
 
       const slackFetch = (harness.slackBot as unknown as { fetch: ReturnType<typeof vi.fn> }).fetch;
       expect(slackFetch).not.toHaveBeenCalled();

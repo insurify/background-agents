@@ -10,6 +10,7 @@ import {
   type IntegrationSettingsMap,
   type GitHubBotSettings,
   type LinearBotSettings,
+  type AsanaBotSettings,
   type CodeServerSettings,
   type SlackGlobalSettings,
   type SlackMentionsPolicy,
@@ -226,6 +227,10 @@ export class IntegrationSettingsStore {
       this.validateLinearSettings(settings as LinearBotSettings);
     }
 
+    if (integrationId === "asana") {
+      this.validateAsanaSettings(settings as AsanaBotSettings);
+    }
+
     if (integrationId === "code-server") {
       this.validateCodeServerSettings(settings as CodeServerSettings);
     }
@@ -335,6 +340,33 @@ export class IntegrationSettingsStore {
     ) {
       throw new IntegrationSettingsValidationError(
         "issueSessionInstructions must be 10000 characters or fewer"
+      );
+    }
+  }
+
+  private validateAsanaSettings(settings: AsanaBotSettings): void {
+    this.validateModelAndEffort(settings);
+
+    if (
+      settings.allowUserPreferenceOverride !== undefined &&
+      typeof settings.allowUserPreferenceOverride !== "boolean"
+    ) {
+      throw new IntegrationSettingsValidationError("allowUserPreferenceOverride must be a boolean");
+    }
+
+    if (
+      settings.taskSessionInstructions !== undefined &&
+      typeof settings.taskSessionInstructions !== "string"
+    ) {
+      throw new IntegrationSettingsValidationError("taskSessionInstructions must be a string");
+    }
+
+    if (
+      typeof settings.taskSessionInstructions === "string" &&
+      settings.taskSessionInstructions.length > 10000
+    ) {
+      throw new IntegrationSettingsValidationError(
+        "taskSessionInstructions must be 10000 characters or fewer"
       );
     }
   }

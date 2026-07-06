@@ -30,6 +30,13 @@ describe("parseAuthorId", () => {
     });
   });
 
+  it("parses asana authorId", () => {
+    expect(parseAuthorId("asana:task-gid-123")).toEqual({
+      provider: "asana",
+      providerUserId: "task-gid-123",
+    });
+  });
+
   it("returns null for plain user ID (web client)", () => {
     expect(parseAuthorId("user-id-123")).toBeNull();
   });
@@ -80,6 +87,12 @@ describe("deriveParticipantUserId", () => {
     );
   });
 
+  it("derives asana-bot userId from actorUserId", () => {
+    expect(deriveParticipantUserId({ spawnSource: "asana-bot", actorUserId: "asn-abc" })).toBe(
+      "asana:asn-abc"
+    );
+  });
+
   it("falls back to anonymous for github-bot without scmUserId", () => {
     expect(deriveParticipantUserId({ spawnSource: "github-bot" })).toBe("anonymous");
   });
@@ -90,6 +103,10 @@ describe("deriveParticipantUserId", () => {
 
   it("falls back to anonymous for linear-bot without actorUserId", () => {
     expect(deriveParticipantUserId({ spawnSource: "linear-bot" })).toBe("anonymous");
+  });
+
+  it("falls back to anonymous for asana-bot without actorUserId", () => {
+    expect(deriveParticipantUserId({ spawnSource: "asana-bot" })).toBe("anonymous");
   });
 
   it("falls back to anonymous for unknown spawnSource", () => {
@@ -206,6 +223,26 @@ describe("resolveProviderIdentity", () => {
 
     it("returns null for linear-bot without actorUserId", () => {
       expect(resolveProviderIdentity("linear-bot", { spawnSource: "linear-bot" })).toBeNull();
+    });
+
+    it("maps asana-bot to an asana identity from actor* fields (no avatar)", () => {
+      expect(
+        resolveProviderIdentity("asana-bot", {
+          spawnSource: "asana-bot",
+          actorUserId: "asn-1",
+          actorEmail: "asn@example.com",
+          actorDisplayName: "Asn",
+        })
+      ).toEqual({
+        provider: "asana",
+        providerUserId: "asn-1",
+        providerEmail: "asn@example.com",
+        displayName: "Asn",
+      });
+    });
+
+    it("returns null for asana-bot without actorUserId", () => {
+      expect(resolveProviderIdentity("asana-bot", { spawnSource: "asana-bot" })).toBeNull();
     });
 
     it("returns null for an unknown spawnSource", () => {

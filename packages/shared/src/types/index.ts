@@ -31,7 +31,14 @@ export type SandboxStatus =
   | "failed";
 export type GitSyncStatus = "pending" | "in_progress" | "completed" | "failed";
 export type MessageStatus = "pending" | "processing" | "completed" | "failed";
-export type MessageSource = "web" | "slack" | "linear" | "extension" | "github" | "automation";
+export type MessageSource =
+  | "web"
+  | "slack"
+  | "linear"
+  | "asana"
+  | "extension"
+  | "github"
+  | "automation";
 export type ArtifactType = "pr" | "screenshot" | "video" | "preview" | "branch";
 export type EventType =
   | "heartbeat"
@@ -55,6 +62,7 @@ export type SpawnSource =
   | "automation"
   | "github-bot"
   | "linear-bot"
+  | "asana-bot"
   | "slack-bot";
 export type ConfidenceLevel = "high" | "medium" | "low";
 
@@ -79,6 +87,7 @@ const spawnSourceSchema = z.enum([
   "automation",
   "github-bot",
   "linear-bot",
+  "asana-bot",
   "slack-bot",
 ]);
 
@@ -670,6 +679,16 @@ export interface LinearCallbackContext {
   emitToolProgressActivities?: boolean;
 }
 
+export interface AsanaCallbackContext {
+  source: "asana";
+  taskGid: string;
+  taskName: string;
+  taskUrl: string;
+  repoFullName: string;
+  model: string;
+  workspaceGid?: string;
+}
+
 export interface AutomationCallbackContext {
   source: "automation";
   automationId: string;
@@ -680,6 +699,7 @@ export interface AutomationCallbackContext {
 export type CallbackContext =
   | SlackCallbackContext
   | LinearCallbackContext
+  | AsanaCallbackContext
   | AutomationCallbackContext;
 
 function hasRepositoryIdentifier(value: string | null | undefined): boolean {

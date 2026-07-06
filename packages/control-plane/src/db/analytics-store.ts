@@ -8,7 +8,13 @@ import type {
 } from "@open-inspect/shared";
 
 /** Spawn sources that represent direct human-initiated sessions. */
-export const HUMAN_SPAWN_SOURCES: SpawnSource[] = ["user", "slack-bot", "linear-bot", "github-bot"];
+export const HUMAN_SPAWN_SOURCES: SpawnSource[] = [
+  "user",
+  "slack-bot",
+  "linear-bot",
+  "asana-bot",
+  "github-bot",
+];
 
 export interface AnalyticsFilters {
   startAt: number;

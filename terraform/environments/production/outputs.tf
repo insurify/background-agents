@@ -65,6 +65,21 @@ output "github_bot_worker_name" {
   value       = var.enable_github_bot ? module.github_bot_worker[0].worker_name : null
 }
 
+output "asana_kv_id" {
+  description = "Asana KV namespace ID"
+  value       = var.enable_asana_bot ? module.asana_kv[0].namespace_id : null
+}
+
+output "asana_bot_worker_name" {
+  description = "Asana bot worker name"
+  value       = var.enable_asana_bot ? module.asana_bot_worker[0].worker_name : null
+}
+
+output "asana_bot_webhook_url" {
+  description = "Asana bot worker base URL. Actual webhook targets are /webhook/<hookId> paths created dynamically at runtime when project webhooks are registered."
+  value       = var.enable_asana_bot ? module.asana_bot_worker[0].worker_url : null
+}
+
 # Web App
 output "web_app_url" {
   description = "Web app URL"
