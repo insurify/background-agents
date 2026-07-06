@@ -34,7 +34,7 @@ export interface SessionIdentityFields {
   scmEmail?: string;
   scmAvatarUrl?: string;
 
-  // Slack / Linear bot actor identity.
+  // Slack / Linear / Asana bot actor identity.
   actorUserId?: string;
   actorDisplayName?: string;
   actorEmail?: string;
@@ -49,11 +49,11 @@ export interface SessionIdentityFields {
  *   old-web payloads — which send only scm* and no auth* during the rollout
  *   window — still resolve to a user_id.
  * - github-bot: GitHub identity from scm* fields.
- * - Slack / Linear bots: actor* fields.
+ * - Slack / Linear / Asana bots: actor* fields.
  *
  * Returns null when the caller hasn't supplied the required provider-specific ID
  * (authUserId/scmUserId for web users, scmUserId for github-bot, actorUserId for
- * Slack/Linear). Such sessions get user_id = NULL.
+ * Slack/Linear/Asana). Such sessions get user_id = NULL.
  */
 export function resolveProviderIdentity(
   spawnSource: SpawnSource,
@@ -122,6 +122,16 @@ export function resolveProviderIdentity(
           }
         : null;
 
+    case "asana-bot":
+      return body.actorUserId
+        ? {
+            provider: "asana",
+            providerUserId: body.actorUserId,
+            providerEmail: body.actorEmail,
+            displayName: body.actorDisplayName,
+          }
+        : null;
+
     default:
       return null;
   }
@@ -134,7 +144,7 @@ export function resolveProviderIdentity(
 export function parseAuthorId(
   authorId: string
 ): { provider: string; providerUserId: string } | null {
-  const match = authorId.match(/^(github|slack|linear):(.+)$/);
+  const match = authorId.match(/^(github|slack|linear|asana):(.+)$/);
   if (!match) return null;
   return { provider: match[1], providerUserId: match[2] };
 }
@@ -152,6 +162,8 @@ export function deriveParticipantUserId(body: SessionIdentityFields): string {
       return body.actorUserId ? `slack:${body.actorUserId}` : "anonymous";
     case "linear-bot":
       return body.actorUserId ? `linear:${body.actorUserId}` : "anonymous";
+    case "asana-bot":
+      return body.actorUserId ? `asana:${body.actorUserId}` : "anonymous";
     default:
       return body.userId || "anonymous";
   }

@@ -281,6 +281,44 @@ variable "linear_api_key" {
 }
 
 # =============================================================================
+# Asana Agent Credentials
+# =============================================================================
+
+variable "enable_asana_bot" {
+  description = "Enable the Asana bot worker. Requires asana_pat, asana_bot_user_gid, and asana_workspace_gid."
+  type        = bool
+  default     = false
+
+  validation {
+    condition = var.enable_asana_bot == false || (
+      length(var.asana_pat) > 0 &&
+      length(var.asana_bot_user_gid) > 0 &&
+      length(var.asana_workspace_gid) > 0
+    )
+    error_message = "When enable_asana_bot is true, asana_pat, asana_bot_user_gid, and asana_workspace_gid must be non-empty."
+  }
+}
+
+variable "asana_pat" {
+  description = "Asana Personal Access Token for the dedicated bot user"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "asana_bot_user_gid" {
+  description = "Asana GID of the dedicated bot user (used to detect task assignment)"
+  type        = string
+  default     = ""
+}
+
+variable "asana_workspace_gid" {
+  description = "Asana workspace GID the bot operates in"
+  type        = string
+  default     = ""
+}
+
+# =============================================================================
 # API Keys
 # =============================================================================
 

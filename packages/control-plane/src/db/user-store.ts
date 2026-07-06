@@ -3,7 +3,7 @@ import { generateId } from "../auth/crypto";
 // ── Public types ────────────────────────────────────────────────────
 
 export interface ProviderIdentity {
-  provider: "github" | "slack" | "linear" | "google";
+  provider: "github" | "slack" | "linear" | "asana" | "google";
   providerUserId: string;
   providerLogin?: string;
   providerEmail?: string;

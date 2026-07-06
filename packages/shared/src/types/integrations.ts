@@ -2,7 +2,7 @@
 
 import { escapeRegExp } from "../regex";
 
-export type IntegrationId = "github" | "linear" | "code-server" | "sandbox" | "slack";
+export type IntegrationId = "github" | "linear" | "asana" | "code-server" | "sandbox" | "slack";
 
 /** Enforces the common shape for all integration configurations. */
 export interface IntegrationEntry<
@@ -34,6 +34,14 @@ export interface LinearBotSettings {
   allowLabelModelOverride?: boolean;
   emitToolProgressActivities?: boolean;
   issueSessionInstructions?: string;
+}
+
+/** Overridable behavior settings for the Asana bot. Used at both global (defaults) and per-repo (overrides) levels. */
+export interface AsanaBotSettings {
+  model?: string;
+  reasoningEffort?: string;
+  allowUserPreferenceOverride?: boolean;
+  taskSessionInstructions?: string;
 }
 
 /** Overridable behavior settings for the code-server integration. */
@@ -268,6 +276,7 @@ export function matchRoutingRules(message: string, rules: SlackRoutingRule[]): S
 export interface IntegrationSettingsMap {
   github: IntegrationEntry<GitHubBotSettings>;
   linear: IntegrationEntry<LinearBotSettings>;
+  asana: IntegrationEntry<AsanaBotSettings>;
   "code-server": IntegrationEntry<CodeServerSettings>;
   sandbox: IntegrationEntry<SandboxSettings>;
   slack: IntegrationEntry<SlackRepoSettings, SlackGlobalSettings>;
@@ -276,6 +285,7 @@ export interface IntegrationSettingsMap {
 /** Derived type for the GitHub bot global config. */
 export type GitHubGlobalConfig = IntegrationSettingsMap["github"]["global"];
 export type LinearGlobalConfig = IntegrationSettingsMap["linear"]["global"];
+export type AsanaGlobalConfig = IntegrationSettingsMap["asana"]["global"];
 export type CodeServerGlobalConfig = IntegrationSettingsMap["code-server"]["global"];
 export type SandboxGlobalConfig = IntegrationSettingsMap["sandbox"]["global"];
 export type SlackGlobalConfig = IntegrationSettingsMap["slack"]["global"];
@@ -320,6 +330,11 @@ export const INTEGRATION_DEFINITIONS: {
     id: "linear",
     name: "Linear Agent",
     description: "Issue-driven coding sessions from Linear agent mentions",
+  },
+  {
+    id: "asana",
+    name: "Asana Bot",
+    description: "Task-driven coding sessions from Asana assignments and comments",
   },
   {
     id: "code-server",

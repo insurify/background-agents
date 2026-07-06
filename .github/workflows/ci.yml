@@ -299,6 +299,9 @@ jobs:
       - name: Run linear-bot tests
         run: npm test -w @open-inspect/linear-bot
 
+      - name: Run asana-bot tests
+        run: npm test -w @open-inspect/asana-bot
+
   test-python-sandbox-runtime:
     name: Test (Python - sandbox-runtime)
     runs-on: ubuntu-latest

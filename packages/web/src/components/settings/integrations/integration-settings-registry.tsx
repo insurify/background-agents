@@ -2,6 +2,7 @@
 
 import type { ComponentType } from "react";
 import { INTEGRATION_DEFINITIONS, type IntegrationId } from "@open-inspect/shared";
+import { AsanaIntegrationSettings } from "./asana-integration-settings";
 import { CodeServerIntegrationSettings } from "./code-server-integration-settings";
 import { GitHubIntegrationSettings } from "./github-integration-settings";
 import { LinearIntegrationSettings } from "./linear-integration-settings";
@@ -10,6 +11,7 @@ import { SlackIntegrationSettings } from "./slack-integration-settings";
 export const integrationSettingsComponents: Partial<Record<IntegrationId, ComponentType>> = {
   github: GitHubIntegrationSettings,
   linear: LinearIntegrationSettings,
+  asana: AsanaIntegrationSettings,
   "code-server": CodeServerIntegrationSettings,
   slack: SlackIntegrationSettings,
 };
